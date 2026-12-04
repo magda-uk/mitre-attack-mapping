@@ -7,7 +7,6 @@
   <img src="https://img.shields.io/badge/Microsoft%20Defender-0047AB?style=flat-square&logo=microsoft&logoColor=white">
    <img src="https://img.shields.io/badge/Sysmon-FF69B4?style=flat-square&logo=windows&logoColor=white" alt="Sysmon" />
   <img src="https://img.shields.io/badge/MITRE_ATT%26CK-4B0082?style=flat-square">
-  <img src="https://img.shields.io/badge/MITRE_D3FEND-00008B?style=flat-square">
 </p>
 This directory contains a collection of professional threat-hunting playbooks and cyber deception (honeytoken) strategies, designed to demonstrate practical SOC Analyst (Blue Team) skills using Microsoft Defender, Microsoft Sentinel, Sysmon telemetry, and MITRE frameworks (ATT&CK / D3FEND).
 
@@ -17,7 +16,7 @@ Across this directory, you will find a combination of:
 
 * ➡️ **Hunt Hypotheses & Clear Objectives:** Defining what we are looking for or trapping.
 * ➡️ **Attack Vectors & Impact:** Understanding how the adversary operates.
-* ➡️ **Detection Logic & Decoy Setup:** Using KQL to surface anomalies or configuring high-fidelity SIEM alerts.
+* ➡️ **Detection Logic:** Using KQL to surface anomalies or configuring high-fidelity SIEM alerts.
 * ➡️ **Investigation Workflows:** Step-by-step event triage, proof of concepts, and log correlation.
 * ➡️ **Red Flags & IoCs:** Key indicators of malicious behaviour or active compromise.
 * ➡️ **Containment Procedures:** Recommended SOC response actions to isolate the threat.
@@ -38,9 +37,6 @@ Across this directory, you will find a combination of:
 - **MITRE ATT&CK:** `T1078 — Valid Accounts`
 - **Overview:** Detects suspicious authentication patterns in the cloud, focusing on impossible travel, MFA fatigue, and brute-force spikes using custom Kusto Query Language (KQL) bins.
 
-### 4. [Active Defence: Honeytokens & Cyber Deception](/02-Threat-Hunting-Playbooks/active-defence-honeytokens//README.md)
-- **MITRE D3FEND:** `D3-DO Decoy Object`
-- **Overview:** Demonstrates the deployment of file-based honeytokens (decoy files) to generate high-fidelity, zero-false-positive alerts in Microsoft Sentinel when adversaries attempt to access sensitive directories.
 
 ---
 
@@ -54,7 +50,6 @@ I have directly translated this analytical methodology into my SOC workflow. The
 
 * Conduct proactive threat-hunting investigations.
 * Correlate identity, process, network, and file telemetry to uncover hidden adversary behaviours.
-* Implement active defence mechanisms (honeytokens) to generate high-fidelity alerts.
 * Document findings with the clarity, precision, and operational focus required in a real-world environment.
 
 ---
