@@ -1,5 +1,5 @@
 
-#  Threat Hunting, KQL & Active Defence Playbooks
+#  Threat Hunting & KQL Playbooks
 
 <p align="left">
   <img src="https://img.shields.io/badge/Microsoft%20Sentinel-0078D4?style=flat-square&logo=microsoft&logoColor=white">
