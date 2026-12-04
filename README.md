@@ -127,10 +127,10 @@ While the final format of each write-up varies depending on the specific threat 
   * **T1021.002: Remote Services: SMB/Windows Admin Shares**
   * **Focus:** Analysing Logon Type 3 (Network) and Logon Type 2 (Interactive) authentication failures to detect SMB probing.
 
-### 🗂️ Collection (TA0009)
-- [**Ransomware Lab (Phase 1): Data Collection & Obfuscation**](./01-MITRE-ATTACK-Investigations/TA0040-Impact/README.md)
-  * **T1005: Data from Local System** / **T1022: Data Encrypted**
-  * **Focus:** (Hosted within the TA0040 Impact lab). Analysing programmatic local directory collection and Base64 obfuscation prior to the destructive phase.
+### 📁 Collection (TA0009)
+- [**Active Defence & Cyber Deception (Honeytokens)**](./01-MITRE-ATTACK-Investigations/TA0009-Collection/README.md)
+  * **T1005: Data from Local System** / **T1083: File and Directory Discovery** / **D3-DO: Decoy Object**
+  * **Focus:** Deploying a Canarytoken decoy URL (`intranet_admin_portal.txt`) to detect unauthorised local file browsing and data collection with high-fidelity, zero-false-positive alerting.
 
 ### 📡 Command and Control (TA0011)
 - [**SOC Lab: Sysmon Activity Correlation & Telemetry Analysis**](./01-MITRE-ATTACK-Investigations/TA0011-Command-and-Control/Sysmon-Wireshark-Correlation/README.md)
