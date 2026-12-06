@@ -93,14 +93,14 @@ While the final format of each write-up varies depending on the specific threat 
   * **T1134: Access Token Manipulation**
   * **Focus:** Windows Event ID 4672, `SeImpersonatePrivilege`, and KQL correlation with Sysmon Event ID 1.
 
-### 🥷 Stealth (TA0005)
-- [**PowerShell ScriptBlock Logging & De-obfuscation (Event 4104)**](./01-MITRE-ATTACK-Investigations/TA0005-Stealth/PowerShell-Deobfuscation-4104/README.md)
+### 🥷 Defense Evasion (TA0005)
+- [**PowerShell ScriptBlock Logging & De-obfuscation (Event 4104)**](./01-MITRE-ATTACK-Investigations/TA0005-Defense-Evasion/PowerShell-Deobfuscation-4104/README.md)
   * **T1059.001: PowerShell** / **T1027: Obfuscated Files or Information**
   * **Focus:** Hunting Base64 obfuscation and decoding ScriptBlock logs in Sysmon Event 4104.
-- [**Sysmon Event ID 8 (CreateRemoteThread): WerFault.exe Injection**](./01-MITRE-ATTACK-Investigations/TA0005-Stealth/False-Positive-Process-Injection/README.md)
+- [**Sysmon Event ID 8 (CreateRemoteThread): WerFault.exe Injection**](./01-MITRE-ATTACK-Investigations/TA0005-Defense-Evasion/False-Positive-Process-Injection/README.md)
   * **T1055: Process Injection**
   * **Focus:** False positive tuning for benign remote thread creation during Windows Error Reporting debugging.
-- [**False Positive Triage: Alternate Data Streams (Event 15)**](./01-MITRE-ATTACK-Investigations/TA0005-Stealth/False-Positive-Alternate-Data-Streams/README.md)
+- [**False Positive Triage: Alternate Data Streams (Event 15)**](./01-MITRE-ATTACK-Investigations/TA0005-Defense-Evasion/False-Positive-Alternate-Data-Streams/README.md)
   * **T1564.004: Hide Artifacts: NTFS File Attributes**
   * **Focus:** Explaining Mark-of-the-Web (Zone.Identifier) during standard Chrome PDF downloads.
 
