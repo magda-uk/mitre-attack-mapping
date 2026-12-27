@@ -2,6 +2,7 @@
 # LSASS Access & Credential Dumping (T1003.001) 
 
 ![Defender for Endpoint](https://img.shields.io/badge/Defender_for_Endpoint-Telemetry-00A4EF?style=flat-square&logo=microsoft&logoColor=white)
+![Sysmon](https://img.shields.io/badge/Sysmon-Event_ID_10-111827?style=flat-square)
 ![KQL](https://img.shields.io/badge/KQL-Detection_Logic-6f42c1?style=flat-square)
 ![MITRE ATT&CK](https://img.shields.io/badge/MITRE%20ATT&CK%C2%AE-T1003.001-FF6600?style=flat-square)
 ![Credential Access](https://img.shields.io/badge/Credential%20Access-TA0006-red?style=flat-square)
@@ -23,8 +24,25 @@ DeviceProcessEvents
 | project Timestamp, DeviceName, FileName, ProcessCommandLine, AccountName, InitiatingProcessFileName 
 | order by Timestamp desc
 ```
-> **Pro-Tip: Sysmon Event ID 10 (Process Access)**
-> Process creation events (Event ID 1) only show the tools being executed. To catch custom malware directly reading LSASS memory without spawning known LOLBins, query `DeviceEvents` for Sysmon Event ID 10 where the `TargetImage` is `lsass.exe` and look for suspicious `GrantedAccess` codes (e.g., `0x1F0FFF` or `0x1010`).
+## 🔺 Secondary Hunting Query: Sysmon Event ID 10 (Process Access)
+
+Process creation telemetry (`DeviceProcessEvents`) primarily detects known LOLBins and command-line arguments. To catch custom malware or in-memory loaders directly reading LSASS memory without spawning noisy binaries, pair the primary query with **Sysmon Event ID 10** ingested into Microsoft Sentinel (`Event` table):
+
+```kql
+Event
+| where TimeGenerated > ago(24h)
+| where EventLog == "Microsoft-Windows-Sysmon/Operational" and EventID == 10
+| extend
+    SourceImage   = extract(@'<Data Name="SourceImage">([^<]+)</Data>', 1, EventData),
+    TargetImage   = extract(@'<Data Name="TargetImage">([^<]+)</Data>', 1, EventData),
+    GrantedAccess = extract(@'<Data Name="GrantedAccess">([^<]+)</Data>', 1, EventData),
+    CallTrace     = extract(@'<Data Name="CallTrace">([^<]+)</Data>', 1, EventData)
+| where TargetImage endswith @"\lsass.exe"
+| where GrantedAccess in~ ("0x1010", "0x1410", "0x1438", "0x143a", "0x1F0FFF", "0x1FFFFF")
+| where SourceImage !has_any (@"\MsMpEng.exe", @"\csrss.exe", @"\wininit.exe", @"\lsass.exe")
+| project TimeGenerated, Computer, SourceImage, TargetImage, GrantedAccess, CallTrace
+| order by TimeGenerated desc
+```
 
 ## 🔺 Why This Matters
 
@@ -82,15 +100,43 @@ Determine which account was used to execute the attack to understand the potenti
 - **Privilege Requirements:** Dumping LSASS requires `SeDebugPrivilege` (Local Administrator or SYSTEM). If a standard user account initiated the dump, a Local Privilege Escalation (LPE) vulnerability was likely exploited first.
 - **Tier-0 Compromise:** If the LSASS dump occurred on a Domain Controller or an Exchange Server, you must assume a catastrophic forest-level compromise.
 
-
-
 ## 🔺 Indicators of Compromise (IoCs)
 
 - `rundll32.exe` executing with `comsvcs.dll` and `MiniDump` arguments.
 - Creation of `lsass.dmp` or unexpectedly large files (40MB+) in `Temp` or `Public` folders.
-- Sysmon Event ID 10 showing `SourceImage` as an unsigned binary and `TargetImage` as `lsass.exe` with `GrantedAccess` `0x1F0FFF` (PROCESS_ALL_ACCESS) or `0x1410` (PROCESS_VM_READ).
+- Sysmon Event ID 10 showing `SourceImage` as an unsigned binary and `TargetImage` as `lsass.exe` with `GrantedAccess` `0x1F0FFF (PROCESS_ALL_ACCESS)`, `0x1010 (PROCESS_VM_READ + PROCESS_QUERY_LIMITED_INFORMATION)`, or `0x1410 (PROCESS_VM_READ + PROCESS_QUERY_INFORMATION)`.
 - Unexpected network transfers to untrusted hosting providers immediately following a process dump.
 
+## 🔺 Telemetry Health & Split-Detection Blind Spots
+
+Because this playbook relies on a **split detection** across two independent pipelines — MDE (`DeviceProcessEvents`) and Sysmon (`Event`, ID 10) — a silent failure in Sysmon (e.g. a disabled Event Log channel, an overly restrictive XML filter, or a stalled forwarding agent) creates a hidden blind spot against custom memory dumpers while MDE continues operating normally.
+
+### Why Not Schedule a Synthetic Canary Directly Against `lsass.exe`?
+Running a recurring script to open handles against `lsass.exe` every 15 minutes is poor operational hygiene: it clashes with Protected Process Light (PPL) and EDR defences, and maintaining permanent exclusions for a script reading LSASS introduces an unnecessary evasion surface.
+
+### Two-Layer Validation Strategy
+1. **Dynamic Telemetry Liveness Check (KQL):** Correlate active Windows endpoints (`Heartbeat`) against hosts emitting expected Sysmon operational telemetry (baseline Event ID 10 activity or the scheduled Event ID 15 canary) using a `leftanti` join to flag silent pipelines:
+
+```kql
+// Split-Detection Telemetry Health: Flag active Windows hosts with silent Sysmon pipelines
+let Lookback = 1h;
+let ActiveWindowsHosts = Heartbeat
+    | where TimeGenerated > ago(Lookback)
+    | where OSType == "Windows"
+    | distinct Computer;
+let ReportingSysmonHosts = Event
+    | where TimeGenerated > ago(Lookback)
+    | where EventLog == "Microsoft-Windows-Sysmon/Operational"
+    | where EventID in (10, 15) // ProcessAccess (ID 10) or Scheduled ADS Canary (ID 15)
+    | distinct Computer;
+ActiveWindowsHosts
+| join kind=leftanti ReportingSysmonHosts on Computer
+| extend AlertReason = "Active Windows host missing expected Sysmon telemetry (Event ID 10 / Canary ID 15)"
+| project Computer, AlertReason
+```
+
+2. **Benign Channel Canary (Proof of Concept):** Actively validate that the Sysmon service and Event Log channel have not gone silent without touching `lsass.exe` by pairing this rule with a scheduled Alternate Data Stream (ADS) canary targeting Event ID 15:  
+   🔺 **[Telemetry Health Lab: Scheduled Canary for Sysmon Event ID 15 (Dead Man's Switch)](https://github.com/magda-uk/soc-analyst-portfolio/blob/main/1.detections/4.telemetry-health/sysmon-event15-canary/README.md)**
 
 
 ## 🔺 Recommended Actions (Incident Response)
@@ -113,9 +159,15 @@ Together, these investigations represent a complete SOC operational lifecycle; f
 🔺 **[Investigation Case 2: Threat Hunting Credential Dumping (Procdump) & SOAR Automation](https://github.com/magda-uk/soc-analyst-portfolio/blob/main/2.investigations/06-true-positive-procdump-exfiltration.md)**  
 *(Phase 2 & 3: Triage & Automation: Detecting ProcDump evasion (explorer.exe pivot), exfiltration correlation via KQL, and automated Sentinel response).*
 
+🔺 **[Telemetry Health Lab: Sysmon Event ID 15 Scheduled Canary (Dead Man's Switch)](https://github.com/magda-uk/soc-analyst-portfolio/blob/main/1.detections/4.telemetry-health/sysmon-event15-canary/README.md)**  
+*(Phase 4: Telemetry Validation : Proving Sysmon channel liveness and simulating silent pipeline failures via `wevtutil`).*
 ## 🔺 Analyst Notes
 
 > **Analyst Tip:** LSASS access is not an early-stage warning; it is an active, high-impact compromise. If an attacker is dumping LSASS, they already have Local Admin rights and are moving to the lateral movement phase. Act decisively.
+
+## 🔺 Acknowledgements
+
+- Telemetry validation and split-detection blind spot sections inspired by peer-review discussions with **[Michel Di Vincenzo](https://www.linkedin.com/in/michel-di-vincenzo-9989b939b/)**.
 
 ## 🔺 Connect with me   
 
