@@ -11,38 +11,27 @@
 
 
 ## 📌 Executive Summary
-During routine endpoint monitoring, a high‑velocity burst of Windows Security Event ID 4798 was detected, typically associated with reconnaissance activity. 
+During routine endpoint monitoring on `Azul_Fifty`, a high-velocity burst of Windows Security Event ID `4798` was detected (10 consecutive local group enumeration events within the same second), a pattern commonly associated with discovery tools such as BloodHound or SharpHound.
 
-The pattern (10 consecutive group‑enumeration events occurring within the same second) initially suggested potential lateral‑movement preparation or privilege‑escalation reconnaissance.
+Structured triage across Windows Security Logs and Sysmon telemetry confirmed the activity was benign and originated from the endpoint's authorised Anti-Malware service (`MBAMService.exe`) running under `NT AUTHORITY\SYSTEM`. Hash verification and digital signature checks via VirusTotal confirmed **0 detections** across the related Malwarebytes binaries (`DDSHelper.exe` and `Malwarebytes.exe`).
 
-A structured triage confirmed the behaviour was benign and originated from the endpoint’s authorised Anti‑Malware solution (Malwarebytes). 
-
-Sysmon correlation validated the integrity of the executing binaries (cryptographically signed, VirusTotal 0/74). 
-
-No indicators of compromise, unauthorised enumeration, or adversarial tooling (e.g., BloodHound/SharpHound) were identified.
-
-- Verdict: False Positive
-
-- Impact: None
-
-- Action: No incident response required. 
-
-- Detection rule should be tuned to exclude MBAMService.exe when executed under SYSTEM to reduce alert fatigue.
-
-
+- **Verdict:** False Positive (Benign AV/EDR Activity)
+- **Impact:** None
+- **Action:** Alert closed; no incident response required.
+- **Tuning Recommendation:** Exclude `C:\Program Files\Malwarebytes\Anti-Malware\MBAMService.exe` strictly when running under `NT AUTHORITY\SYSTEM` to reduce alert fatigue.
+---
 
 ## 🔷 Incident Summary
-This investigation documents the triage of a high‑velocity burst of Windows Security Event ID 4798, whose official event description is “A user's local group membership was enumerated”. The endpoint generated 10 consecutive enumeration events within the same second, a pattern commonly associated with reconnaissance activity and tools such as BloodHound or SharpHound.
+This investigation documents the triage of a rapid burst of Windows Security Event ID `4798` (*"A user's local group membership was enumerated"*), generating 10 consecutive events in one second.
 
-Forensic correlation across Windows Security Logs and Sysmon telemetry confirmed that the enumeration was performed by the legitimate Malwarebytes Anti‑Malware service (`MBAMService.exe`) running under `SYSTEM`. Both relevant binaries were examined:
+Forensic correlation across Windows Security Logs and Sysmon Event ID 1 confirmed the enumeration was triggered by the legitimate Malwarebytes Anti-Malware service (`MBAMService.exe`) executing under `SYSTEM`. Both associated binaries were hashed and validated:
 
-The auxiliary helper (`DDSHelper.exe`) was hashed and submitted to VirusTotal, returning 0/68 detections and confirming its legitimacy.
+- **Auxiliary helper (`DDSHelper.exe`):** Valid Malwarebytes digital signature; **0/68 detections** on VirusTotal.
+- **Primary application (`Malwarebytes.exe`):** Valid Malwarebytes digital signature; **0 detections (clean)** on VirusTotal.
 
-The primary application binary (`Malwarebytes.exe`) was also hashed and validated through VirusTotal, confirming it as a signed, benign Malwarebytes component. (Insert detection count once available.)
+No unauthorised account activity, privilege escalation, or adversarial reconnaissance tooling was identified. The burst was closed as a **False Positive** driven by routine background Anti-Malware operations.
 
-No unauthorised account activity, privilege‑escalation attempts, or adversarial reconnaissance behaviours were identified.
 
-Conclusion: The activity was determined to be a False Positive, triggered by routine, automated Anti‑Malware operations.
 
 ---
 
@@ -163,60 +152,52 @@ The file was confirmed to be a signed, legitimate Malwarebytes executable, consi
 
 
 ---
+## 🔷 MITRE ATT&CK Mapping (Detection Context)
 
-## 🔷 MITRE Mapping (Malicious + Benign)
-### 🔹 Malicious Hypothesis Mapping
-
-| Behaviour | MITRE Technique |
-| --- | --- |
-| Enumeration of local admin groups | **T1069 – Permission Groups Discovery** |
-
-### 🔹 Benign AV/EDR Behaviour Mapping
-
-| Behaviour | MITRE Technique | Reason |
-| --- | --- | --- |
-| AV enumerates local accounts | **T1087 – Account Discovery (Benign)** | Security tools validate account states |
-| AV checks group memberships | **T1069.001 – Local Groups Discovery (Benign)** | Routine permission auditing |
-| Helper processes spawned | **T1057 – Process Discovery (Benign)** | Diagnostics and system scanning |
-| System integrity checks | **TA0005 – Defence Evasion (Benign System Maintenance)** | Legitimate maintenance patterns | 
+| Observed Behaviour | MITRE Technique | Triage Context |
+| :--- | :--- | :--- |
+| High-velocity enumeration of local group memberships (`Event ID 4798`) | **`T1069.001` Permission Groups Discovery: Local Groups** | Primary detection hypothesis; confirmed benign routine auditing by `MBAMService.exe`. |
+| Sequential iteration over local user accounts | **`T1087.001`  Account Discovery: Local Account** | Secondary discovery context; expected during background AV permission checks. |
 
 ---
 ## 🔷 SOC Flow Diagram (ASCII)
 ```Code
-                 ┌──────────────────────────┐
-                 │  Alert: Event ID 4798    │
-                 │  High-velocity burst     │
-                 └──────────────┬───────────┘
-                                │
-                                ▼
-                 ┌──────────────────────────┐
-                 │ Caller: SYSTEM           │
-                 │ → Benign                 │
-                 └──────────────┬───────────┘
-                                │
-                                ▼
-                 ┌──────────────────────────┐
-                 │ Process: MBAMService.exe │
-                 │ → Legitimate AV/EDR      │
-                 └──────────────┬───────────┘
-                                │
-                                ▼
-                 ┌──────────────────────────┐
-                 │ Target: Local Accounts   │
-                 │ → Routine enumeration    │
-                 └──────────────┬───────────┘
-                                │
-                                ▼
-                 ┌──────────────────────────┐
-                 │ Sysmon Validation        │
-                 │ Signed binary, VT 0/74   │
-                 └──────────────┬───────────┘
-                                │
-                                ▼
-                 ┌──────────────────────────┐
-                 │ Verdict: FALSE POSITIVE  │
-                 │ Detection tuning needed  │
-                 └──────────────────────────┘
+
+                 ┌────────────────────────────┐
+                 │ Alert: Event ID 4798       │
+                 │ High-velocity burst        │
+                 └─────────────┬──────────────┘
+                               │
+                               ▼
+                 ┌────────────────────────────┐
+                 │ Caller: SYSTEM             │
+                 │ → Benign                   │
+                 └─────────────┬──────────────┘
+                               │
+                               ▼
+                 ┌────────────────────────────┐
+                 │ Process: MBAMService.exe   │
+                 │ → Legitimate AV/EDR        │
+                 └─────────────┬──────────────┘
+                               │
+                               ▼
+                 ┌────────────────────────────┐
+                 │ Target: Local Accounts     │
+                 │ → Routine enumeration      │
+                 └─────────────┬──────────────┘
+                               │
+                               ▼
+                 ┌────────────────────────────┐
+                 │ Sysmon Validation          │
+                 │ Signed binary              │
+                 │ VT: 0 detections (clean)   │
+                 └─────────────┬──────────────┘
+                               │
+                               ▼
+                 ┌────────────────────────────┐
+                 │ Verdict: FALSE POSITIVE    │
+                 │ Detection tuning needed    │
+                 └────────────────────────────┘   
 ```
 
 ---
@@ -227,7 +208,7 @@ The file was confirmed to be a signed, legitimate Malwarebytes executable, consi
 [Step 1] Caller identified as SYSTEM → benign
 [Step 2] Process confirmed as MBAMService.exe → legitimate Anti‑Malware service
 [Step 3] Enumeration of local accounts observed → routine AV behaviour
-[Correlation] Sysmon Event ID 1 located → signed binary, VT 0/74
+[Correlation] Sysmon Event ID 1 located → signed binary, VT 0 detections (clean)
 [Correlation] DDSHelper.exe spawned → authorised Malwarebytes helper process
 [Analysis] Temporal divergence noted between Security Logs and Sysmon → expected AV diagnostic pattern
 [Verification] Full chain of 4798 events documented for forensic completeness
