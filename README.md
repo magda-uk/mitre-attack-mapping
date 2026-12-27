@@ -87,21 +87,23 @@ While each write-up adapts to the specific threat or telemetry source analysed, 
   - **Focus:** Auditing Windows Event ID `4672` (`SeImpersonatePrivilege`, `SeDebugPrivilege`) and KQL correlation patterns with Sysmon Event ID 1.
 
 ### 🥷 Stealth (TA0005)
-- [**PowerShell ScriptBlock Logging & De-obfuscation (Event 4104)**](./01-MITRE-ATTACK-Investigations/TA0005-Defense-Evasion/PowerShell-Deobfuscation-4104/README.md)
+- [**PowerShell ScriptBlock Logging & De-obfuscation (Event 4104)**](./01-MITRE-ATTACK-Investigations/TA0005-Stealth/PowerShell-Deobfuscation-4104/README.md)
   - **T1059.001: PowerShell** / **T1027: Obfuscated Files or Information** *(Controlled Emulation)*
   - **Focus:** Detecting Base64-encoded commands and recovering decoded script content via PowerShell Operational Event ID `4104`.
-- [**Sysmon Event ID 8 (CreateRemoteThread): WerFault.exe Injection**](./01-MITRE-ATTACK-Investigations/TA0005-Defense-Evasion/False-Positive-Process-Injection/README.md)
+- [**Sysmon Event ID 8 (CreateRemoteThread): WerFault.exe Injection**](./01-MITRE-ATTACK-Investigations/TA0005-Stealth/False-Positive-Process-Injection/README.md)
   - **T1055: Process Injection** *(Detection Context / False-Positive Triage)*
   - **Focus:** Validating benign remote thread creation (`RtlpQueryProcessDebugInformationRemote`) during Windows Error Reporting diagnostics.
-- [**False Positive Triage: Alternate Data Streams (Event 15)**](./01-MITRE-ATTACK-Investigations/TA0005-Defense-Evasion/False-Positive-Alternate-Data-Streams/README.md)
+- [**False Positive Triage: Alternate Data Streams (Event 15)**](./01-MITRE-ATTACK-Investigations/TA0005-Stealth/False-Positive-Alternate-Data-Streams/README.md)
   - **T1564.004: Hide Artifacts: NTFS File Attributes** *(Benign Activity / Detection Tuning)*
   - **Focus:** Distinguishing Mark-of-the-Web (`Zone.Identifier`) streams on Chrome downloads from concealed ADS payloads, with KQL/Sysmon tuning notes.
-- [**VS Code Timestomping Hands-On Evidence (Event 2)**](./01-MITRE-ATTACK-Investigations/TA0112-Defense-Impairment/False-Positive-Timestomping/README.md)
+- [**VS Code Timestomping Hands-On Evidence (Event 2)**](./01-MITRE-ATTACK-Investigations/TA0005-Stealth/False-Positive-Timestomping/README.md)
   - **T1070.006: Indicator Removal: Timestomp** *(Benign Activity / False-Positive Triage)*
   - **Focus:** Investigating timestamp changes on VS Code `.tmp` files to baseline developer-tool noise while preserving forensic timeline visibility.
 
+
+
 ### 🛡️ Defense Impairment (TA0112)
-- *Planned Coverage — Security Log Clearing & Control Tampering (`T1685.005` / `T1685`)*
+- *Planned Coverage: Security Log Clearing & Control Tampering (`T1685.005` / `T1685`)*
   - **Status:** Tracked in line with the 2026 MITRE ATT&CK Enterprise split (`TA0005 Stealth` vs `TA0112 Defense Impairment`). No confirmed impairment lab published yet; planned detection lab covers Windows Security Log clearing (`Event ID 1102`) and security-control tampering in Wazuh.
 
 ### 🔑 Credential Access (TA0006)
