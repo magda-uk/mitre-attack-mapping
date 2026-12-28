@@ -111,7 +111,7 @@ While each write-up adapts to the specific threat or telemetry source analysed, 
   - **T1110.001: Brute Force: Password Guessing** *(Controlled Emulation / Detection Validation)*
   - **Focus:** Nmap reconnaissance, NLA-compatible RDP testing (`xfreerdp`), and Event ID `4625` detection in Wazuh.
 - [**Forensic Analysis: Mimikatz LSASS Access (Event 10)**](./01-MITRE-ATTACK-Investigations/TA0006-Credential-Access/Mimikatz-LSASS-Access/README.md)
-  - **T1003.001: OS Credential Dumping: LSASS Memory** *(Public Attack Dataset JPCERT EVTX / True Positive)*
+  - **T1003.001: OS Credential Dumping: LSASS Memory** *(Public Attack Dataset JPCERT EVTX / Suspicious LSASS Access)*
   - **Focus:** Dissecting Sysmon Event ID 10 `ProcessAccess` telemetry and `GrantedAccess` (`0x1010`  `PROCESS_VM_READ`) targeting `lsass.exe`.
 
 ### 🔍 Discovery (TA0007)
