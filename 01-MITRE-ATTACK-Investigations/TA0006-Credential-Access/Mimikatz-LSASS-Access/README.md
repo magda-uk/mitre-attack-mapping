@@ -10,11 +10,12 @@ A critical security event was detected involving unauthorized access to the Loca
 > 📖 **Standard Operating Procedure (SOP):** This end-to-end analysis, covering credential dumping telemetry and data exfiltration, follows the detection workflows defined in my [Threat Hunting Playbook: LSASS Access & Credential Dumping](/02-Threat-Hunting-Playbooks/lsass-access/README.md).
 
 ## 2. MITRE ATT&CK Mapping
-* **Tactic:** TA0006 - Credential Access
-* **Technique:** T1003 - OS Credential Access
-* **Sub-technique:** T1003.001 - LSASS Memory
+- **Tactic:** TA0006 - Credential Access
+- **Technique:** T1003 - OS Credential Dumping
+- **Sub-technique:** T1003.001 - LSASS Memory
+- **Data Source / Classification:** Public Attack Dataset (`JPCERT EVTX-ATTACK-SAMPLES`) — True Positive Detection
 
-*Context:* This investigation highlights a classic credential dumping attack using Mimikatz. Detecting the specific `GrantedAccess` rights (`0x1010`) requested by an untrusted process opening a handle to `lsass.exe` (Sysmon Event ID 10) is a high-fidelity method for SOC analysts to identify and contain in-memory credential theft (T1003.001) before lateral movement occurs.
+*Context:* Detecting untrusted processes opening a handle to `lsass.exe` with `GrantedAccess` rights such as `0x1010` (Sysmon Event ID 10) is a high-fidelity method for SOC analysts to identify suspected in-memory credential dumping (`T1003.001`) before lateral movement occurs.
 
 ## 3. Triggering Event (The Alert)
 The investigation was initiated by a Sysmon Event ID 10 (ProcessAccess) alert. This event is triggered when a process opens a handle to another process, which is heavily monitored when the target is `lsass.exe` due to its role in managing system credentials.
@@ -37,9 +38,11 @@ The following telemetry was captured during the triage phase:
     *   *Analysis:* The call stack confirms the execution flow originated from the `mimikatz.exe` binary itself, validating the source of the malicious API call.
 
 ## 5. Conclusion
-This is a **True Positive** for Credential Access. An attacker successfully executed Mimikatz (specifically utilizing modules like `sekurlsa::logonpasswords` based on the requested access rights) to dump credentials from memory. 
+This is a **True Positive** for suspicious LSASS process access consistent with credential dumping activity (`T1003.001`). The telemetry confirms that `mimikatz.exe` requested and was granted `0x1010` (`PROCESS_VM_READ` + `PROCESS_QUERY_LIMITED_INFORMATION`) permissions against `lsass.exe`.
 
-In a real-world scenario, the immediate response would involve isolating the host (PC04.example.corp), resetting the compromised user's credentials (and potentially any service accounts exposed on that host), and initiating a wider hunt for lateral movement originating from this endpoint.
+*Forensic Scope Note:* While this event strongly indicates credential dumping intent, the specific Mimikatz module executed and whether credentials were successfully extracted cannot be confirmed from Sysmon Event ID 10 alone without correlating additional host telemetry (e.g., command-line logs, PowerShell Script Block logs, or memory/file artefacts).
+
+In a production environment, immediate response actions would include isolating the affected host (`PC04.example.corp`), resetting credentials for affected user and service accounts, and hunting for subsequent lateral movement originating from this endpoint.
 
 ---
 

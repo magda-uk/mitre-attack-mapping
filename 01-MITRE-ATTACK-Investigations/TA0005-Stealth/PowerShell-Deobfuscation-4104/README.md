@@ -36,18 +36,21 @@ Adversaries rarely execute malicious scripts in plain text. In this simulated at
 
 
 **Analysis:**
-To counter this evasion tactic, robust endpoint visibility requires PowerShell Operational logging, specifically **Event ID 4104 (Execute a Remote Command / Script Block Logging)**.
+To counter this obfuscation technique, robust endpoint visibility requires PowerShell Operational logging, specifically **Event ID 4104 (Script Block Logging)**.
 
-*   **Dynamic Unpacking:** Regardless of the obfuscation method used at the command line, the PowerShell engine must decode the payload in memory to execute it. Event ID 4104 captures the script block *after* this decryption process.
-*   **True Intent Revealed:** As highlighted in the telemetry, the logs successfully bypassed the Base64 obfuscation, exposing the raw, plain-text commands (`Write-Host` and network probing via `ping`). This allows the SOC analyst to perform accurate triage and extract valid Indicators of Compromise (IoCs).
+- **Dynamic Decoding Visibility:** Regardless of command-line Base64 encoding, the PowerShell engine must decode the payload in memory before execution. PowerShell Script Block Logging exposes the decoded script content during runtime, giving analysts visibility beyond the raw `-EncodedCommand` argument.
+- **True Intent Revealed:** As highlighted in the telemetry, Event ID 4104 captured the plain-text commands (`Write-Host` and network probing via `ping`), allowing accurate triage and extraction of actionable Indicators of Compromise (IoCs).
 
 ---
 
 ## ◾ MITRE ATT&CK Mapping
 This analysis directly maps to the following adversary behaviours:
-*   **[T1059.001](https://attack.mitre.org/techniques/T1059/001/) Command and Scripting Interpreter: PowerShell**
-*   **[T1140](https://attack.mitre.org/techniques/T1140/) Deobfuscate/Decode Files or Information** (From the perspective of the PowerShell engine processing the encoded payload).
-*   **[T1027](https://attack.mitre.org/techniques/T1027/) Obfuscated Files or Information**
+
+**Tactic:** TA0002 - Execution / TA0005 - Stealth
+
+**Classification:** Controlled Emulation / Detection Validated
+
+**Tecniques**: **[T1059.001](https://attack.mitre.org/techniques/T1059/001/) Command and Scripting Interpreter: PowerShell**  /  **[T1027](https://attack.mitre.org/techniques/T1027/) Obfuscated Files or Information**
 
 ## ◾ Author
 **Magda Dominguez**  

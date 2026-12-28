@@ -85,19 +85,14 @@ Legitimate activity, but highly relevant for SOC practice due to its similarity 
 
 **Interpretation**
 
-This is high‑value evidence. Modifying `ImagePath` under `HKLM\System\CurrentControlSet\Services\...` is a recognised attacker technique:
+This is high-value telemetry. Modifying `ImagePath` under `HKLM\System\CurrentControlSet\Services\...` is closely monitored because adversaries abuse service configurations under **`T1543.003` (Create or Modify System Process: Windows Service)** *(formerly tracked under legacy IDs T1031 / T1050 in older Sysmon rule configs)*.
 
-* **T1031:** Modify Existing Service
-* **T1050:** New Service
+Attackers abuse service registry keys to:
+- Replace legitimate service executables
+- Establish persistence
+- Escalate privileges or execute payloads as `SYSTEM`
 
-Attackers use this to:
-
-* Replace legitimate service executables
-* Gain persistence
-* Escalate privileges
-* Execute malware as SYSTEM
-
-Although McAfee is legitimate, the behaviour is identical to malicious service hijacking.
+Although this event originated from legitimate McAfee software, the registry pattern closely resembles malicious service hijacking and requires baseline validation.
 
 ![event3](images/EVENT3.png)
 ---
@@ -140,12 +135,11 @@ This adds a third category of registry modification to the evidence set.
 
 ---
 
-### **MITRE ATT&CK Mapping (Across All Events)**
+### **MITRE ATT&CK Mapping (Detection Context — Benign Activity)**
 
-* **T1112:** Modify Registry
-* **T1547:** Persistence via Registry (Shell Extensions)
-* **T1031:** Modify Existing Service
-* **T1050:** New Service
+- **Classification:** Benign Activity / False-Positive Triage
+- **T1112 — Modify Registry:** Primary analytical reference covering all four benign registry changes (Explorer shell extensions, service configuration, and `AppCompatFlags`).
+- **T1543.003 — Create or Modify System Process: Windows Service *(Related Context — Event 3)*:** Modern ATT&CK mapping for monitoring `ImagePath` modifications under `HKLM\System\CurrentControlSet\Services`.
 
 ---
 ### **Main Takeaways**

@@ -55,7 +55,7 @@ Successful SPF, DKIM, and DMARC validation in this instance is a false indicator
 | Tactic | Technique | ID | Evidence |
 |----------|----------|----------|----------|
 | Initial Access | Phishing | [T1566](https://attack.mitre.org/techniques/T1566/) | Unsolicited email relying on social engineering to solicit victim interaction. |
-| Resource Development | Establish Accounts: Email Accounts | [T1586.002](https://attack.mitre.org/techniques/T1586/002/) | Continuous creation and rotation of free webmail accounts for campaign distribution. |
+| Resource Development | Establish Accounts: Email Accounts | [T1585.002](https://attack.mitre.org/techniques/T1585/002/) | Continuous creation and rotation of free webmail accounts for campaign distribution. |
 
 ## 🔹Indicators of Compromise (IOCs)
 Given the lack of technical payloads, IOCs are limited to the threat actor's contact infrastructure.

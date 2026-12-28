@@ -133,7 +133,7 @@ The ADS is used for security tagging, not hiding data.
 ---
 
 ## 🔹 MITRE ATT&CK Mapping
-* **Tactic:** TA0005 - Defense Evasion
+* **Tactic:** TA0005 - Stealth
 * **Technique:** T1564 - Hide Artifacts
 * **Sub-technique:** T1564.004 - NTFS File Attributes
 

@@ -98,7 +98,8 @@ Amidst the volume of modifications, a specific file creation event (Rule 554) br
 - **T1083 (File and Directory Discovery):** Programmatic traversal of the target logistics directory (`C:\Logistics_Data\`) using `os.walk()` to enumerate operational `.csv` files.
 
 #### TA0040 - Impact
-- **T1486 (Data Encrypted for Impact):** Mass creation of `.locked` copies and deployment of a simulated ransom note (`URGENT_RESTORE_DATA.txt`) targeting operational logistics data.
+- **T1486 (Data Encrypted for Impact — Safe Behavioural Emulation):** Simulates ransomware-like file-system activity by generating Base64-encoded `.locked` copies and dropping a simulated ransom note (`URGENT_RESTORE_DATA.txt`) targeting synthetic logistics datasets, triggering real-time Wazuh FIM (`syscheck`) alerts.
+- **Emulation Scope & Limitation:** Base64 is reversible encoding rather than cryptographic encryption, and original files are intentionally preserved. This lab validates high-velocity FIM alert detection (primarily Wazuh Rule ID `554`) without performing destructive encryption.
 
 ### 4. Containment & Incident Response (IR) Actions
 1.  **Network Isolation (Containment):** 

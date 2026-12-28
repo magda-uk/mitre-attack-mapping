@@ -5,7 +5,7 @@
 ---
 
 ## Summary
-A Sysmon Event ID 8 was captured during hands-on Sysmon logging exercises. The event shows `WerFault.exe` (Windows Error Reporting) creating a remote thread inside a Windows App Runtime Push Notification service. Although `CreateRemoteThread` is strongly associated with malicious process injection techniques (MITRE T1055.001), this case is a legitimate debugging operation performed by Windows when an application encounters an error.
+A Sysmon Event ID 8 (`CreateRemoteThread`) was captured during hands-on Sysmon logging exercises. The event shows `WerFault.exe` (Windows Error Reporting) creating a remote thread inside a Windows App Runtime Push Notification service. Although `CreateRemoteThread` is strongly associated with malicious process injection techniques (**MITRE ATT&CK `T1055`**), this case is a legitimate debugging operation performed by Windows when an application encounters an error.
 
 This evidence is valuable for SOC analysis because it demonstrates how benign system behaviour can mimic high-risk attacker techniques, reinforcing the importance of contextual analysis and process lineage validation.
 
@@ -63,11 +63,11 @@ In this case, the behaviour is legitimate and expected. `WerFault` routinely use
 ---
 
 ## MITRE ATT&CK Mapping
-Although benign, the technique corresponds to:
-* **T1055** — Process Injection
-* **T1055.001** — Thread Execution / CreateRemoteThread
+- **Tactic:** TA0005 - Stealth *(Detection Context)*
+- **Technique:** T1055 - Process Injection
+- **Classification:** Benign Activity / False-Positive Triage
 
-This reinforces the importance of distinguishing legitimate system debugging from malicious injection.
+*Context:* Remote thread creation (`CreateRemoteThread`) is a common mechanism monitored for process injection (`T1055`), though a single Event ID 8 does not by itself confirm DLL injection (`T1055.001`). Validating `StartModule`, `StartFunction`, and user context distinguishes legitimate Windows Error Reporting diagnostics from malicious injection.
 
 ---
 

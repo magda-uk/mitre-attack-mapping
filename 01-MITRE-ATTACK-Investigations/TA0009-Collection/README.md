@@ -2,10 +2,10 @@
 # Active Defence & Cyber Deception (Honeytokens) 
 ![MITRE ATT&CK](https://img.shields.io/badge/MITRE_ATT%26CK-TA0009_Collection-ff66b3?style=for-the-badge)
 
-## 🔻Summary
-Traditional Security Operations often rely on reactive detection mechanisms, which can suffer from high false-positive rates and alert fatigue. This case study explores a proactive **Active Defence** approach using cyber deception, specifically the deployment of a *Honeytoken*. 
+## 🔻 Summary
+Traditional Security Operations often rely on reactive detection mechanisms, which can suffer from high false-positive rates and alert fatigue. This case study explores a proactive **Active Defence** approach using cyber deception, specifically the deployment of a *Honeytoken*.
 
-By strategically placing a tracked, fictitious asset (a decoy document) within a network, SOC analysts can achieve high-fidelity alerts. Any interaction with this decoy provides a definitive indicator of unauthorised access, lateral movement, or insider threat behaviour with a 0% false-positive rate.
+By strategically placing a tracked, fictitious asset (a decoy document) within a network, SOC analysts can generate **ultra-high-fidelity alerts with a near-zero false-positive rate**. Unauthorised interaction with this decoy provides a strong early indicator of suspicious file-system browsing, lateral movement, or insider threat activity.
 
 ---
 
@@ -29,21 +29,23 @@ To simulate an attractive target for an adversary or a malicious insider, a Web 
 
 **Analysis:**
 
-Upon visiting the decoy URL contained within the text file, the attacker's browser or HTTP client triggered a DNS/HTTP request to the Canarytoken server, immediately generating a high-priority alert.
+Upon visiting the decoy URL contained within the text file during a controlled test, the browser/HTTP client issued a DNS/HTTP request to the Canarytoken server, immediately generating a high-priority alert.
 
-*   **Telemetry Captured:** The alert instantly provided critical triage information, including the source IP address, the timestamp of the interaction, and user-agent details.
+- **Telemetry Captured:** The alert captured immediate triage context, including source IP address, interaction timestamp, and User-Agent details.
 
-*   **Incident Response Value:** Because interaction with this file is strictly prohibited by its very nature, the SOC can immediately escalate this alert to a critical incident, bypassing the standard triage and verification queues. It definitively confirms that an entity is actively browsing the file system for sensitive access points.
-
+- **Incident Response Value:** Because legitimate users have no business reason to interact with this decoy, the alert warrants immediate priority triage. While still requiring brief validation to rule out authorised security testing, automated crawlers/backups, or accidental clicks, a verified trigger enables rapid escalation and containment.
 ---
 
 ## 🔻MITRE ATT&CK & D3FEND Mapping
 
-### TA0009 - Collection
-*   **ATT&CK - [T1005](https://attack.mitre.org/techniques/T1005/) Data from Local System:** The decoy detects adversaries attempting to collect sensitive data from local endpoints.
+### Classification:
+- Cyber Deception / Controlled Detection Test
 
-### TA0007 - Discovery
-*   **ATT&CK - [T1083](https://attack.mitre.org/techniques/T1083/) File and Directory Discovery:** Detects automated scripts or manual enumeration of local files.
+### Defensive Coverage (MITRE ATT&CK)
+- **TA0009 - Collection**-
+ **[T1005](https://attack.mitre.org/techniques/T1005/)** **Data from Local System:** The decoy detects adversaries attempting to collect sensitive data from local endpoints.
+
+- **TA0007 - Discovery** - **[T1083](https://attack.mitre.org/techniques/T1083/)** **File and Directory Discovery**: Detection coverage for manual or scripted browsing of local directories.
 
 ### Defensive Countermeasure (MITRE D3FEND)
 *   **D3FEND - [D3-DO](https://d3fend.mitre.org/technique/d3f:DecoyObject/) Decoy Object:** The employment of a deceptive digital object to elicit adversary interaction.
